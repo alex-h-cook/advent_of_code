@@ -126,10 +126,12 @@ def solution_part2(input: list[list[str]]) -> int:
     Or alternatively, we can just catch index errors, and break there. It seems a bit easier.
 
     Realised i'm double counting, once we found a square with the right corner, we need to ignore the left corner and vice versa
+
+    Realised I'm allowing negative indices, which aren't throwing an index error.
     """
     
-    for row in forest:
-        print(row)
+    #for row in forest:
+        #print(row)
     tree = '#'
     ground = '.'
 
@@ -144,8 +146,6 @@ def solution_part2(input: list[list[str]]) -> int:
             #print(f"forest[y] = {forest[y]}")
             if forest[y][x] == tree:
                 #print(f"Found top candidate at {x}, {y}")
-                #print(f"forest[x][y]={forest[y][x]}")
-                #print(f"Forest[x]={forest[y]}")
                 d1, d2 = 0, 0
                 ignore = set() 
                 while d2 < y_lim - y:
@@ -153,25 +153,39 @@ def solution_part2(input: list[list[str]]) -> int:
                         d1 += 1 
                         try:
                             if d1 < 0:
-                                if (x+d2, y-d1) in ignore:
+                                leftx, lefty = x+d1, y+d2
+                                rightx, righty = x+d2, y-d1
+                                botx, boty = x+d1+d2, y-d1+d2
+                                if (rightx, righty) in ignore:
+                                    continue
+                                if any([xcoord >= x_lim or xcoord < 0 for xcoord in (rightx, botx)]):
+                                    continue
+                                if any([ycoord >= y_lim or ycoord < 0 for ycoord in (righty, boty)]):
                                     continue
                                 corners = [
-                                        forest[y+d2][x+d1],
-                                        forest[y-d1][x+d2],
-                                        forest[y-d1+d2][x+d1+d2],
-                                        ]
+                                    forest[lefty][leftx],
+                                    forest[righty][rightx],
+                                    forest[boty][botx],
+                                ]
                             elif d1 > 0:
-                                if (x-d2, y+d1) in ignore:
+                                rightx, righty = x+d1, y+d2
+                                leftx, lefty = x-d2, y+d1 
+                                botx, boty = x+d1-d2, y+d1+d2
+                                if (leftx, lefty) in ignore:
+                                    continue
+                                #print(f"Left corner {x-d2},{y+d1}: {forest[y+d1][x-d2]}")
+                                if any([xcoord >= x_lim or xcoord < 0 for xcoord in (leftx, botx)]):
+                                    continue
+                                if any([ycoord >= y_lim or ycoord < 0 for ycoord in (lefty, boty)]):
                                     continue
                                 corners = [
-                                        forest[y+d2][x+d1],
-                                        forest[y+d1][x-d2],
-                                        forest[y+d1+d2][x+d1-d2],
-                                        ]
+                                    forest[righty][rightx],
+                                    forest[lefty][leftx],
+                                    forest[boty][botx],
+                                ]
                             else:
                                 continue
-                            #print(f"Checking corners at d1={d1}, d2={d2}")
-                            #print(corners)
+                            #print(f"Checking corners at d1={d1}, d2={d2}: {corners}")
                             if all([tree == corner for corner in corners]):
                                 #print("Square found")
                                 result += 1
@@ -187,16 +201,17 @@ def solution_part2(input: list[list[str]]) -> int:
 
 
 for test_path in [
-        "tests/test_1.txt",
-        "tests/test_2.txt",
-        "tests/test_3.txt",
-        "tests/test_4.txt",
-        "tests/test_5.txt",
-        "tests/test_6.txt",
-        "tests/test_7.txt",
-        "tests/test_8.txt",
+        #"tests/test_1.txt",
+        #"tests/test_2.txt",
+        #"tests/test_3.txt",
+        #"tests/test_4.txt",
+        #"tests/test_5.txt",
+        #"tests/test_6.txt",
+        #"tests/test_7.txt",
+        #"tests/test_8.txt",
+        "day_3_input.txt",
         ]:
     forest = get_input(test_path)
-    #print(solution(forest))
+    print(solution(forest))
     print(solution_part2(forest))
 
