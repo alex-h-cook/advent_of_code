@@ -1,7 +1,8 @@
 from pathlib import Path
-
 with open(Path(__file__).parent / "input.txt") as f:
     BARCODES = [line.strip('\n') for line in f]
+    GIANTBARCODE = "".join(BARCODES)
+    #print(GIANTBARCODE)
 
 INSTRUCTIONS = ['r', 'o', 'y', 'g', 'b', 'v']
 
@@ -68,8 +69,7 @@ def solution(barcodes: list[str]) -> int:
         N, N, N, N, N, N, N, ...
 
     Each time we encounter a question mark, the number of candidate instructions increases by a factor of 7.
-    I can't tell if using a tree actually improves that. I don't think it does. I think it just adds 7 nodes
-    as children to each existing leaf node.
+    This solution is not scalable to large barcodes.
     """
     result = 0
     for barcode in barcodes:
@@ -83,11 +83,14 @@ def _min_instructions(barcode: str) -> int:
     """
     
     candidates: list[str] = []
-    
+     
     for i in range(len(barcode)+1):
         char = barcode[i] if i < len(barcode) else "X" #At this point we won't care about the next character, we're just testing the final round of candidates. 
         new_candidates = []
         #print(f"Candidates: {candidates}")
+        print(f"Character {i} out of {len(barcode)}")
+        if candidates:
+            print(f"{len(candidates)} candidates are {len(candidates[0])} in length")
         for candidate in candidates:
             if _valid_instructions(candidate, barcode):
                 return len(candidate)
@@ -127,4 +130,5 @@ def _valid_instructions(candidate: str, barcode: str) -> bool:
 if __name__ == "__main__":
     #print(BARCODES)
     print(solution(BARCODES))
+    print(solution([GIANTBARCODE]))
     #print(solution(["yg"]))
