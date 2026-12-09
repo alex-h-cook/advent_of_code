@@ -127,8 +127,68 @@ def _valid_instructions(candidate: str, barcode: str) -> bool:
     return True
 
 
+def solution_part_2(barcode: str = GIANTBARCODE) -> int:
+    """
+    Is there some kind of tweak we can make to the part 1 solution to make it more scalable?
+    Or are we going to have to reinvent an entirely new solution.
+
+    Currently, every time we process a new character in the barcode, we keep every previous candidate, but 
+    with a new letter added, or we turn it into 6 new candidates, with each different letter for the '?'.
+    
+    Is there some way to keep the number of candidates lower?
+
+    Maybe instead of making all possible candidates for each possible number of instructions,
+    we can just work out if it's even possible to construct the barcode from that number of instructions,
+    and if we find that it is, then we should already have the solution.
+    """
+    # Work out if a valid instruction string is possible
+    for instructions_length in range(1, len(barcode) + 1):
+        #∆print(f"Checking instructions length {instructions_length}")
+        # We need to check every repeating position in the barcode can be represented as a single
+        # character in the instructions.
+        # i: index in the instruction string
+        for i in range(instructions_length):
+            #print(f"    Checking instruction {i}")
+            # j: index in the barcode
+            to_be_checked = []
+            j = i
+            while j < len(barcode):
+                to_be_checked.append(j)
+                j += instructions_length
+            # Check all the positions corresponding to instruction j can be represented as a single character
+            #print(f"        To be checked: {to_be_checked}")
+            found_non_wildcard = False
+            check_against = '?'
+            failed = False
+            for j in to_be_checked:
+
+                """
+                Rules:
+                If we've found a non-? character, we need to check against it in all following characters
+                Otherwise, any character is fine 
+                """
+                if not found_non_wildcard:
+                    if barcode[j] != '?':
+                        found_non_wildcard = True
+                        check_against = barcode[j]
+                        #print(f"        Found {barcode[j]}")
+                else:
+                    if barcode[j] != '?' and barcode[j] != check_against:
+                        #print(f"        {barcode[j]} != {check_against}")
+                        failed = True
+                        break
+            if failed:
+                break
+            
+        if not failed:
+            return instructions_length
+    return -1
+
+
 if __name__ == "__main__":
     #print(BARCODES)
-    print(solution(BARCODES))
-    print(solution([GIANTBARCODE]))
+    #print(solution(BARCODES))
+    #print(solution([GIANTBARCODE]))
+    print(sum([solution_part_2(b) for b in BARCODES]))
+    print(solution_part_2(GIANTBARCODE))
     #print(solution(["yg"]))
