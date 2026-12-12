@@ -107,9 +107,30 @@ def solution_part_1(x: int=0) -> int:
     #print(sorted(seen.keys()))
     return sum(seen.keys())
 
-def solution_part_2(x: int=0) -> int:
+def solution_part_2(x: int=0, batch_depth: int=100) -> int:
+    """
+    this fails because the call stack limit is exceeded
+    we need to find a way to limit the number of recursive calls
+    
+    My solution:
+    permute button presses in batches
+    My solution is not perfect, it relies on the assumption that we can pick a
+    batch depth large enough that we can find new numbers within a finite number
+    of button presses, limited by the python call stack limit.
+    """
+
+    batch_depth
+    len_prev_seen = -1
     seen = {}
-    permute_button_presses(0, seen, BUTTONS, None)
+    while len(seen) != len_prev_seen:
+        len_prev_seen = len(seen)
+        permute_button_presses(
+            x=0,
+            seen=seen,
+            buttons=BUTTONS,
+            max_presses=batch_depth,
+            curr_presses=0
+            )
     return sum(seen.keys())
 
 
