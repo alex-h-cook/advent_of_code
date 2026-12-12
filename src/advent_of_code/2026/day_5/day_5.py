@@ -8,32 +8,44 @@ with open(Path(__file__).parent / "input.txt") as f:
     print(buttons_str)
 """
 
+DISPLAY_LENGTH = 4
 
 def bksp(x: int) -> int:
-    s = str(x)
-    if len(s) < 2:
+    result_str = str(x)
+    if len(result_str) < 2:
         return 0
-    return int(s[:-1])
+    result = int(result_str[:-1])
+    return result
 
 def append(x: int, A: int) -> int:
-    return int(str(x) + str(A))
+    s = str(x) + str(A)
+    if len(s) > DISPLAY_LENGTH:
+        return x
+    return int(s)
 
 def octal(x: int) -> int:
     s = str(x)
     n = len(s)
-    result = ""
+    result_str = ""
     highest_power = 0
     while 8**highest_power <= x:
         highest_power += 1
     for power in reversed(range(highest_power)):
-        result += str(x // (8**power))
+        result_str += str(x // (8**power))
         x -= (x // 8**power) * 8**power
-    if result == "":
-        result = "0"
+    if result_str == "":
+        result_str = "0"
+    if len(result_str) > DISPLAY_LENGTH:
+        return x
+    result = int(result_str)
     return int(result)
 
 def mult(x: int, A: int) -> int:
-    return x * A
+    result = x * A
+    result_str = str(result)
+    if len(result_str) > DISPLAY_LENGTH:
+        return x
+    return result
 
 def div(x: int, A: int) -> int:
     return x // A
@@ -63,36 +75,43 @@ EXAMPLE_BUTTONS = [
     (bksp, []),
 ]
 
-
 def permute_button_presses(
         x: int,
-        remaining_presses: int,
-        seen: dict[int, int], #value, remaining_presses
+        seen: dict[int, int], #value, curr_presses when found
         buttons: dict[Callable, list[int]],
+        max_presses: int | None = None,
+        curr_presses: int = 0,
         ) -> set[int]:
-    if x in seen and seen[x] >= remaining_presses:
+    if x in seen and seen[x] <= curr_presses:
         return # Stop exploring, we can't get to any new numbers
-    seen[x] = remaining_presses
-    if remaining_presses == 0:
+    seen[x] = curr_presses
+    if max_presses and curr_presses == max_presses:
         return
-    if remaining_presses < 0:
-        raise ValueError(f"Remaining presses {remaining_presses} < 0")
+    if max_presses and curr_presses > max_presses:
+        raise ValueError(f"Max button presses exceeded")
     for button, args in buttons:
-        print(f"{' '*(3-remaining_presses)}{button(x, *args)}: {button.__name__} {args if args else ""}")
+        #print(f"{' '*(curr_presses)}{button(x, *args)}: {button.__name__} {args if args else ""}")
         permute_button_presses(
             x=button(x, *args),
-            remaining_presses=remaining_presses-1,
             seen=seen,
             buttons=buttons,
+            max_presses=max_presses,
+            curr_presses=curr_presses+1,
         )
     return
 
 
-def solution_part_1(x:int=0) -> int:
+def solution_part_1(x: int=0) -> int:
     seen = {}
-    permute_button_presses(0, 3, seen, BUTTONS) 
-    print(sorted(seen.keys()))
+    permute_button_presses(0, seen, BUTTONS, 3) 
+    #print(sorted(seen.keys()))
+    return sum(seen.keys())
+
+def solution_part_2(x: int=0) -> int:
+    seen = {}
+    permute_button_presses(0, seen, BUTTONS, None)
     return sum(seen.keys())
 
 
 print(solution_part_1())
+print(solution_part_2())
